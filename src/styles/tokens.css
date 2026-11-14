@@ -1,0 +1,29 @@
+/* SHARED DESIGN TOKENS (contract between Developer 1 and Developer 2).
+   Use these variables instead of hard-coded values. Add new tokens with a
+   `--dev2-` prefix in your own stylesheet rather than editing this file. */
+:root {
+  --color-purple: #6D4BA0;
+  --color-purple-dark: #583A85;
+  --color-purple-ink: #3F2A66;
+  --color-lavender: #E9E1F5;
+  --color-lavender-soft: #F3EEFA;
+  --color-bg: #F7F5F0;
+  --color-surface: #FFFFFF;
+  --color-ink: #2B2833;
+  --color-ink-muted: #6A6574;
+  --color-line: #E4DFD6;
+  --color-danger: #A3362F;
+
+  --font-display: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
+  --font-ui: 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  --sidebar-w: 264px;
+  --content-w: 740px;
+  --topbar-h: 60px;
+  --tabbar-h: 62px;
+}

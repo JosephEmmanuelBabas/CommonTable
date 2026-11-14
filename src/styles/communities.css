@@ -1,0 +1,13 @@
+.community-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+.community-card { display: grid; grid-template-rows: auto 1fr auto; gap: 12px; padding: 20px; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-lg); }
+.community-card__top { display: flex; align-items: center; gap: 12px; }
+.community-card__mark { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--color-lavender); color: var(--color-purple-ink); font-family: var(--font-display); font-size: 1.4rem; font-weight: 600; }
+.community-card__name { font-size: 1.25rem; }
+.community-card__name a:hover { color: var(--color-purple); }
+.community-card__desc { color: #3d3947; font-size: 0.95rem; }
+.community-card__foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 0.9rem; flex-wrap: wrap; }
+.community-head { padding: 24px; display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; background: var(--color-lavender-soft); border-color: var(--color-lavender); }
+.community-head__text { display: grid; gap: 6px; max-width: 52ch; }
+.community-head h1 { font-size: 2rem; color: var(--color-purple-ink); }
+.community-head__actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-start; }
+@media (max-width: 899px) { .community-head { padding: 18px; } .community-head h1 { font-size: 1.6rem; } }
