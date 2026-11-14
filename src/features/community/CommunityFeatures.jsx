@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
+import { readJSON, writeJSON } from '../../shared/storage.js';
 import './community-features.css';
 
-const STORAGE_KEY = 'weluvjesus.community-events.v1';
+const EVENTS_KEY = 'events:v1';
+const NOTIFICATIONS_KEY = 'notifications:v1';
 const today = new Date();
 const futureDate = (days) => {
   const date = new Date(today);
@@ -24,10 +26,13 @@ const initialNotifications = [
 ];
 
 function readEvents() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    return Array.isArray(saved) ? saved : initialEvents;
-  } catch { return initialEvents; }
+  const saved = readJSON(EVENTS_KEY);
+  return Array.isArray(saved) ? saved : initialEvents;
+}
+
+function readNotifications() {
+  const saved = readJSON(NOTIFICATIONS_KEY);
+  return Array.isArray(saved) ? saved : initialNotifications;
 }
 
 function formatDate(date) {
@@ -62,8 +67,8 @@ function EventCard({ event, joined, onToggle, onDetails }) {
   </article>;
 }
 
-function CreateEventModal({ onClose, onCreate }) {
-  const [form, setForm] = useState({ title: '', description: '', type: 'Fellowship', category: 'Fellowship', date: '', start: '18:00', end: '19:00', venue: '', link: '', organizer: 'Mia Santos', max: '', recurring: false });
+function CreateEventModal({ onClose, onCreate, organizer }) {
+  const [form, setForm] = useState({ title: '', description: '', type: 'Fellowship', category: 'Fellowship', date: '', start: '18:00', end: '19:00', venue: '', link: '', organizer, max: '', recurring: false });
   const [error, setError] = useState('');
   const update = (key, value) => setForm((old) => ({ ...old, [key]: value }));
   function submit(e) {
@@ -86,7 +91,7 @@ function CreateEventModal({ onClose, onCreate }) {
     </form></section></div>;
 }
 
-export default function CommunityFeatures({ displayName = 'Mia Santos', onNavigate }) {
+export default function CommunityFeatures({ displayName = 'Guest Member' }) {
   const [events, setEvents] = useState(readEvents);
   const [tab, setTab] = useState('Events');
   const [query, setQuery] = useState('');
@@ -94,10 +99,10 @@ export default function CommunityFeatures({ displayName = 'Mia Santos', onNaviga
   const [range, setRange] = useState('Upcoming');
   const [showCreate, setShowCreate] = useState(false);
   const [selected, setSelected] = useState(null);
-  const [notifications, setNotifications] = useState(() => { try { return JSON.parse(localStorage.getItem('weluvjesus.community-notifications.v1')) || initialNotifications; } catch { return initialNotifications; } });
+  const [notifications, setNotifications] = useState(readNotifications);
   const [view, setView] = useState('List');
-  useEffect(() => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(events)); } catch { /* Storage can be unavailable in private browsing. */ } }, [events]);
-  useEffect(() => { try { localStorage.setItem('weluvjesus.community-notifications.v1', JSON.stringify(notifications)); } catch { /* Storage can be unavailable in private browsing. */ } }, [notifications]);
+  useEffect(() => { writeJSON(EVENTS_KEY, events); }, [events]);
+  useEffect(() => { writeJSON(NOTIFICATIONS_KEY, notifications); }, [notifications]);
   const joined = (event) => event.attendees.includes(displayName);
   const categories = useMemo(() => ['All categories', ...new Set(events.map((e) => e.category))], [events]);
   const visibleEvents = useMemo(() => events.filter((e) => {
@@ -120,7 +125,7 @@ export default function CommunityFeatures({ displayName = 'Mia Santos', onNaviga
     setEvents((items) => [...items, ...instances]); setShowCreate(false); setTab('Events');
   }
 
-  return <main className="cf-shell">
+  return <div className="cf-shell">
     <header className="cf-header"><div className="cf-brand"><span className="cf-brand-mark">✳</span><span>Gather<span className="cf-brand-dot">.</span></span></div><nav className="cf-nav" aria-label="Community features">{['Events', 'My profile', 'Notifications'].map((item) => <button key={item} onClick={() => setTab(item)} className={`cf-nav-item ${tab === item ? 'active' : ''}`}>{item === 'Events' ? <Icon name="calendar"/> : item === 'My profile' ? <Icon name="user"/> : <Icon name="bell"/>}{item}{item === 'Notifications' && notifications.some((n) => n.unread) && <i className="cf-notif-dot"/>}</button>)}</nav><button className="cf-user-chip" onClick={() => setTab('My profile')}><span className="cf-avatar">M</span><span>{displayName}</span></button></header>
     {tab === 'Events' && <><section className="cf-hero"><div className="cf-hero-copy"><span className="cf-eyebrow">FAITH IS BETTER TOGETHER</span><h1>Make room<br/>for <em>community.</em></h1><p>Find a gathering, lend a hand, or create a moment that brings us closer.</p><button className="cf-button cf-hero-button" onClick={() => setShowCreate(true)}><Icon name="plus"/> Create an event</button></div><div className="cf-hero-art" aria-hidden="true"><div className="cf-sun"/><div className="cf-arch"><div className="cf-arch-inner"/><div className="cf-figure cf-figure-one"/><div className="cf-figure cf-figure-two"/><div className="cf-figure cf-figure-three"/><span className="cf-spark cf-spark-one">✳</span><span className="cf-spark cf-spark-two">✦</span></div><span className="cf-art-caption">gather · grow · give</span></div></section>
       <section className="cf-content"><div className="cf-section-head"><div><span className="cf-eyebrow">FIND YOUR PEOPLE</span><h2>Upcoming gatherings <span className="cf-count">{visibleEvents.length}</span></h2></div><div className="cf-view-toggle"><button className={view === 'List' ? 'selected' : ''} onClick={() => setView('List')}>List</button><button className={view === 'Calendar' ? 'selected' : ''} onClick={() => setView('Calendar')}>Calendar</button></div></div>
@@ -130,7 +135,7 @@ export default function CommunityFeatures({ displayName = 'Mia Santos', onNaviga
     {tab === 'My profile' && <section className="cf-content cf-profile-page"><div className="cf-profile-banner"/><div className="cf-profile-card"><div className="cf-profile-top"><div className="cf-profile-avatar">M</div><button className="cf-button cf-button-quiet" onClick={() => window.alert('Profile editing will be available when profiles are connected to your account.')}>Edit profile</button></div><h1>{displayName}</h1><p className="cf-profile-location">✦ &nbsp;Finding faith in everyday life</p><p className="cf-bio">“Let all that you do be done in love.” I enjoy sharing meals, exploring scripture, and showing up for our neighbors.</p><div className="cf-interest-list"><span>My interests</span>{['Worship', 'Service', 'Scripture study'].map((x) => <span className="cf-pill" key={x}>{x}</span>)}</div></div><div className="cf-profile-events"><div className="cf-profile-column"><span className="cf-eyebrow">MADE WITH CARE</span><h2>Events I created <span className="cf-count">{events.filter((e) => e.organizer === displayName).length}</span></h2>{events.filter((e) => e.organizer === displayName).length ? events.filter((e) => e.organizer === displayName).map((e) => <button key={e.id} className="cf-mini-event" onClick={() => setSelected(e)}><span className="cf-mini-date">{formatDate(e.date)}</span><strong>{e.title}</strong><span>›</span></button>) : <p className="cf-muted">Your gatherings will show up here.</p>}</div><div className="cf-profile-column"><span className="cf-eyebrow">SHOWING UP</span><h2>Events I joined <span className="cf-count">{events.filter(joined).length}</span></h2>{events.filter(joined).length ? events.filter(joined).sort((a,b)=>a.date.localeCompare(b.date)).map((e) => <button key={e.id} className="cf-mini-event" onClick={() => setSelected(e)}><span className="cf-mini-date">{formatDate(e.date)}</span><strong>{e.title}</strong><span>›</span></button>) : <p className="cf-muted">Join an event and it will show up here.</p>}</div></div></section>}
     {tab === 'Notifications' && <section className="cf-content cf-notifications-page"><div className="cf-section-head"><div><span className="cf-eyebrow">A LITTLE NOTE FROM YOUR COMMUNITY</span><h1>Your notifications</h1></div><button className="cf-text-button" onClick={() => setNotifications((items) => items.map((n) => ({ ...n, unread: false })))}>Mark all as read</button></div><div className="cf-notification-list">{notifications.map((n) => <article className={`cf-notification ${n.unread ? 'unread' : ''}`} key={n.id}><span className="cf-notification-icon">{n.kind.includes('Event') ? <Icon name="calendar"/> : n.kind.includes('RSVP') ? <Icon name="people"/> : n.kind.includes('reply') ? '↩' : '✳'}</span><div><span className="cf-notification-kind">{n.kind}</span><p>{n.text}</p><small>{n.when}</small></div>{n.unread && <i className="cf-unread-dot"/>}</article>)}{notifications.length === 0 && <div className="cf-empty"><span>✳</span><h3>You’re all caught up</h3></div>}</div><p className="cf-mock-note">Event reminders, RSVP updates, replies, and community activity appear here.</p></section>}
     <footer className="cf-footer"><span>Gather<span className="cf-brand-dot">.</span> &nbsp;A place to grow together.</span><span>Made for community, with care.</span></footer>
-    {showCreate && <CreateEventModal onClose={() => setShowCreate(false)} onCreate={createEvent}/>}
+    {showCreate && <CreateEventModal organizer={displayName} onClose={() => setShowCreate(false)} onCreate={createEvent}/>}
     {selected && <div className="cf-overlay" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && setSelected(null)}><section className="cf-modal cf-detail-modal" role="dialog" aria-modal="true" aria-labelledby="cf-detail-title"><div className="cf-modal-head"><span className="cf-pill">{selected.category}</span><button className="cf-icon-button" onClick={() => setSelected(null)} aria-label="Close"><Icon name="close"/></button></div><span className="cf-eyebrow">{formatDate(selected.date)} · {selected.start}–{selected.end}</span><h2 id="cf-detail-title">{selected.title}</h2><p className="cf-detail-description">{selected.description}</p><div className="cf-detail-facts"><div><Icon name="pin"/><span><strong>Where</strong>{selected.venue}</span></div><div><Icon name="user"/><span><strong>Organizer</strong>{selected.organizer}</span></div><div><Icon name="people"/><span><strong>Attending</strong>{selected.attendees.length}{selected.max ? ` of ${selected.max}` : ''} people</span></div>{selected.link && <div><Icon name="calendar"/><span><strong>Online</strong><a href={selected.link} target="_blank" rel="noreferrer">Join meeting ↗</a></span></div>}</div><div className="cf-attendee-preview"><strong>Going</strong><div className="cf-attendee-avatars">{selected.attendees.slice(0, 5).map((name, i) => <span title={name} key={`${name}-${i}`}>{name.split(' ').map((x) => x[0]).join('')}</span>)}{selected.attendees.length > 5 && <span>+{selected.attendees.length - 5}</span>}{!selected.attendees.length && <small>Be the first to join.</small>}</div></div><div className="cf-form-actions"><button className="cf-button cf-button-quiet" onClick={() => setSelected(null)}>Close</button><button className={`cf-button ${joined(selected) ? 'cf-button-joined' : ''}`} onClick={() => toggleJoin(selected.id)}>{joined(selected) ? 'Leave event' : 'Join event'}</button></div></section></div>}
-  </main>;
+  </div>;
 }
