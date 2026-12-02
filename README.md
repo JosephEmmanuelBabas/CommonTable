@@ -8,15 +8,17 @@ Common Table is a website where people from different religions can talk with ea
 
 ## 1. How Our App Solves Challenge 1
 
-Many people, especially young people, have questions about religion but don't ask them. They worry about being embarrassed, judged or misunderstood. Most online spaces are either split by religion or full of hostile debate, so there are few places where people of different faiths can meet as equals.
+> **Challenge 1:** Young people have faith questions but will not ask them in church.
 
-Common Table addresses this in five ways:
+Many young people have real questions about faith: about doubt, about what they were taught, or about beliefs different from their own. In church, though, they often stay quiet. They worry about being embarrassed in front of others, being judged by elders or peers, or seeming to challenge their community. So the questions go unasked and unanswered.
 
-- **Questions without fear.** Users can post questions and comments **anonymously**, so they can ask honestly without putting their identity on the line.
-- **One table for every faith.** The platform hosts communities for many religions, plus **Interfaith** and **Philosophy & Spirituality** spaces where people of different beliefs talk to each other.
-- **Respectful discussion.** Voting, sorting and threaded replies help thoughtful answers rise to the top, and the whole experience is designed to be welcoming.
-- **From online to real life.** Events and scheduling help people take the conversation offline, through outreach programs, fellowships and regular gatherings.
-- **Meaningful connections.** Profiles, joined communities and notifications help users stay connected to the people and discussions that matter to them.
+Common Table gives these questions a safe place outside church:
+
+- **Questions without fear.** Young people can post questions and comments **anonymously**. They can ask what they would never say out loud in church, without putting their name or reputation on the line.
+- **A place for every question.** Communities for many religions, plus **Interfaith** and **Philosophy & Spirituality** spaces, mean no question is "off-topic". Young people can explore their own faith and learn about others.
+- **Respectful answers, not judgment.** Voting, sorting and threaded replies help thoughtful, respectful answers rise to the top, so asking a question feels welcoming rather than risky.
+- **A path back to community.** Once young people feel heard, events and scheduling (fellowships, outreach programs, Sunday sessions) give them an easy way to connect in person when they're ready.
+- **Staying connected.** Profiles, joined communities and notifications let young people follow the discussions and people that help them grow, at their own pace.
 
 The central idea is that people may hold different beliefs, but everyone deserves a place to ask questions and be heard.
 
